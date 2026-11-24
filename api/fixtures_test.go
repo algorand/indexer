@@ -30,23 +30,15 @@ const fixturesDirectory = "test_resources/"
 var fixtestServerOpts = ExtraOptions{
 	MaxAPIResourcesPerAccount: 1000,
 
-	MaxTransactionsLimit:     10000,
-	DefaultTransactionsLimit: 1000,
-
-	MaxAccountsLimit:     1000,
-	DefaultAccountsLimit: 100,
-
-	MaxAssetsLimit:     1000,
-	DefaultAssetsLimit: 100,
-
-	MaxBalancesLimit:     10000,
-	DefaultBalancesLimit: 1000,
-
-	MaxApplicationsLimit:     1000,
-	DefaultApplicationsLimit: 100,
-
-	MaxBoxesLimit:     10000,
-	DefaultBoxesLimit: 1000,
+	Limits: Limits{
+		Blocks:       LimitConfig{Default: 100, Max: 1000},
+		Transactions: LimitConfig{Default: 1000, Max: 10000},
+		Accounts:     LimitConfig{Default: 100, Max: 1000},
+		Assets:       LimitConfig{Default: 100, Max: 1000},
+		Balances:     LimitConfig{Default: 1000, Max: 10000},
+		Applications: LimitConfig{Default: 100, Max: 1000},
+		Boxes:        LimitConfig{Default: 1000, Max: 10000},
+	},
 
 	DisabledMapConfig: MakeDisabledMapConfig(),
 }

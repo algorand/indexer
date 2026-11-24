@@ -892,7 +892,7 @@ func (si *ServerImplementation) assetParamsToAssetQuery(params generated.SearchF
 		Unit:               strOrDefault(params.Unit),
 		Query:              "",
 		IncludeDeleted:     boolOrDefault(params.IncludeAll),
-		Limit:              min(uintOrDefaultValue(params.Limit, si.opts.DefaultAssetsLimit), si.opts.MaxAssetsLimit),
+		Limit:              si.opts.Limits.Assets.Resolve(params.Limit),
 	}
 
 	return query, nil
@@ -923,7 +923,7 @@ func (si *ServerImplementation) appParamsToApplicationQuery(params generated.Sea
 		ApplicationIDGreaterThan: appGreaterThan,
 		Address:                  creatorAddressBytes,
 		IncludeDeleted:           boolOrDefault(params.IncludeAll),
-		Limit:                    min(uintOrDefaultValue(params.Limit, si.opts.DefaultApplicationsLimit), si.opts.MaxApplicationsLimit),
+		Limit:                    si.opts.Limits.Applications.Resolve(params.Limit),
 	}, nil
 }
 
@@ -935,7 +935,7 @@ func (si *ServerImplementation) transactionParamsToTransactionFilter(params gene
 	filter.MinRound = uintOrDefault(params.MinRound)
 	filter.AssetID = params.AssetId
 	filter.ApplicationID = params.ApplicationId
-	filter.Limit = min(uintOrDefaultValue(params.Limit, si.opts.DefaultTransactionsLimit), si.opts.MaxTransactionsLimit)
+	filter.Limit = si.opts.Limits.Transactions.Resolve(params.Limit)
 	filter.Round = params.Round
 
 	// String
@@ -1000,7 +1000,7 @@ func (si *ServerImplementation) blockParamsToBlockFilter(params generated.Search
 	var errs []error
 
 	// Integer
-	filter.Limit = min(uintOrDefaultValue(params.Limit, si.opts.DefaultBlocksLimit), si.opts.MaxBlocksLimit)
+	filter.Limit = si.opts.Limits.Blocks.Resolve(params.Limit)
 	// If min/max are mixed up
 	//
 	// This check is performed here instead of in validateBlockFilter because

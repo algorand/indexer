@@ -56,37 +56,8 @@ type ExtraOptions struct {
 	// Zero means unlimited.
 	MaxAccountListSize uint64
 
-	/////////////////////
-	// Limit Constants //
-	/////////////////////
-
-	// Blocks
-	MaxBlocksLimit     uint64
-	DefaultBlocksLimit uint64
-
-	// Transactions
-	MaxTransactionsLimit     uint64
-	DefaultTransactionsLimit uint64
-
-	// Accounts
-	MaxAccountsLimit     uint64
-	DefaultAccountsLimit uint64
-
-	// Assets
-	MaxAssetsLimit     uint64
-	DefaultAssetsLimit uint64
-
-	// Asset Balances
-	MaxBalancesLimit     uint64
-	DefaultBalancesLimit uint64
-
-	// Applications
-	MaxApplicationsLimit     uint64
-	DefaultApplicationsLimit uint64
-
-	// Boxes
-	MaxBoxesLimit     uint64
-	DefaultBoxesLimit uint64
+	// Limits configures the default and maximum page size for each resource type.
+	Limits Limits
 }
 
 func (e ExtraOptions) handlerTimeout() time.Duration {
@@ -145,6 +116,10 @@ func Serve(ctx context.Context, serveAddr string, db idb.IndexerDb, dataError fu
 
 	disabledMap, err := MakeDisabledMapFromOA3(swag, options.DisabledMapConfig)
 	if err != nil {
+		log.Fatal(err)
+	}
+
+	if err := options.Limits.Validate(); err != nil {
 		log.Fatal(err)
 	}
 

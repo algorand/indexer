@@ -297,10 +297,13 @@ func runDaemon(daemonConfig *daemonConfig) error {
 	defer db.Close()
 	var dataError func() error
 
+	options := makeOptions(daemonConfig)
+	if err = options.Limits.Validate(); err != nil {
+		return fmt.Errorf("invalid limit configuration: %w", err)
+	}
+
 	fmt.Printf("serving on %s\n", daemonConfig.daemonServerAddr)
 	logger.Infof("serving on %s", daemonConfig.daemonServerAddr)
-
-	options := makeOptions(daemonConfig)
 
 	api.Serve(ctx, daemonConfig.daemonServerAddr, db, dataError, logger, options)
 	return err
@@ -332,20 +335,13 @@ func makeOptions(daemonConfig *daemonConfig) (options api.ExtraOptions) {
 
 	options.MaxAPIResourcesPerAccount = uint64(daemonConfig.maxAPIResourcesPerAccount)
 	options.MaxAccountListSize = uint64(daemonConfig.maxAccountListSize)
-	options.MaxBlocksLimit = uint64(daemonConfig.maxBlocksLimit)
-	options.DefaultBlocksLimit = uint64(daemonConfig.defaultBlocksLimit)
-	options.MaxTransactionsLimit = uint64(daemonConfig.maxTransactionsLimit)
-	options.DefaultTransactionsLimit = uint64(daemonConfig.defaultTransactionsLimit)
-	options.MaxAccountsLimit = uint64(daemonConfig.maxAccountsLimit)
-	options.DefaultAccountsLimit = uint64(daemonConfig.defaultAccountsLimit)
-	options.MaxAssetsLimit = uint64(daemonConfig.maxAssetsLimit)
-	options.DefaultAssetsLimit = uint64(daemonConfig.defaultAssetsLimit)
-	options.MaxBalancesLimit = uint64(daemonConfig.maxBalancesLimit)
-	options.DefaultBalancesLimit = uint64(daemonConfig.defaultBalancesLimit)
-	options.MaxApplicationsLimit = uint64(daemonConfig.maxApplicationsLimit)
-	options.DefaultApplicationsLimit = uint64(daemonConfig.defaultApplicationsLimit)
-	options.MaxBoxesLimit = uint64(daemonConfig.maxBoxesLimit)
-	options.DefaultBoxesLimit = uint64(daemonConfig.defaultBoxesLimit)
+	options.Limits.Blocks = api.LimitConfig{Default: uint64(daemonConfig.defaultBlocksLimit), Max: uint64(daemonConfig.maxBlocksLimit)}
+	options.Limits.Transactions = api.LimitConfig{Default: uint64(daemonConfig.defaultTransactionsLimit), Max: uint64(daemonConfig.maxTransactionsLimit)}
+	options.Limits.Accounts = api.LimitConfig{Default: uint64(daemonConfig.defaultAccountsLimit), Max: uint64(daemonConfig.maxAccountsLimit)}
+	options.Limits.Assets = api.LimitConfig{Default: uint64(daemonConfig.defaultAssetsLimit), Max: uint64(daemonConfig.maxAssetsLimit)}
+	options.Limits.Balances = api.LimitConfig{Default: uint64(daemonConfig.defaultBalancesLimit), Max: uint64(daemonConfig.maxBalancesLimit)}
+	options.Limits.Applications = api.LimitConfig{Default: uint64(daemonConfig.defaultApplicationsLimit), Max: uint64(daemonConfig.maxApplicationsLimit)}
+	options.Limits.Boxes = api.LimitConfig{Default: uint64(daemonConfig.defaultBoxesLimit), Max: uint64(daemonConfig.maxBoxesLimit)}
 
 	if daemonConfig.enableAllParameters {
 		options.DisabledMapConfig = api.MakeDisabledMapConfig()

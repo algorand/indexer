@@ -341,7 +341,7 @@ func (si *ServerImplementation) LookupAccountAssets(ctx echo.Context, accountID 
 		AssetID:        params.AssetId,
 		AssetIDGT:      assetGreaterThan,
 		IncludeDeleted: boolOrDefault(params.IncludeAll),
-		Limit:          min(uintOrDefaultValue(params.Limit, si.opts.DefaultBalancesLimit), si.opts.MaxBalancesLimit),
+		Limit:          si.opts.Limits.Balances.Resolve(params.Limit),
 	}
 
 	assets, round, err := si.fetchAssetHoldings(ctx.Request().Context(), query)
@@ -438,7 +438,7 @@ func (si *ServerImplementation) SearchForAccounts(ctx echo.Context, params gener
 		IncludeAssetParams:   true,
 		IncludeAppLocalState: true,
 		IncludeAppParams:     true,
-		Limit:                min(uintOrDefaultValue(params.Limit, si.opts.DefaultAccountsLimit), si.opts.MaxAccountsLimit),
+		Limit:                si.opts.Limits.Accounts.Resolve(params.Limit),
 		HasAssetID:           uintOrDefault(params.AssetId),
 		HasAppID:             uintOrDefault(params.ApplicationId),
 		EqualToAuthAddr:      spendingAddrBytes,
@@ -683,7 +683,7 @@ func (si *ServerImplementation) SearchForApplicationBoxes(ctx echo.Context, appl
 	q := idb.ApplicationBoxQuery{
 		ApplicationID: applicationID,
 		OmitValues:    !includeValues,
-		Limit:         min(uintOrDefaultValue(params.Limit, si.opts.DefaultBoxesLimit), si.opts.MaxBoxesLimit),
+		Limit:         si.opts.Limits.Boxes.Resolve(params.Limit),
 	}
 	if params.Next != nil {
 		encodedBoxName := *params.Next
@@ -871,7 +871,7 @@ func (si *ServerImplementation) LookupAssetBalances(ctx echo.Context, assetID ui
 		AmountGT:       params.CurrencyGreaterThan,
 		AmountLT:       params.CurrencyLessThan,
 		IncludeDeleted: boolOrDefault(params.IncludeAll),
-		Limit:          min(uintOrDefaultValue(params.Limit, si.opts.DefaultBalancesLimit), si.opts.MaxBalancesLimit),
+		Limit:          si.opts.Limits.Balances.Resolve(params.Limit),
 	}
 
 	if params.Next != nil {
@@ -977,7 +977,7 @@ func (si *ServerImplementation) LookupBlock(ctx echo.Context, roundNumber uint64
 
 	options := idb.GetBlockOptions{
 		Transactions:         !(boolOrDefault(params.HeaderOnly)),
-		MaxTransactionsLimit: si.opts.MaxTransactionsLimit,
+		MaxTransactionsLimit: si.opts.Limits.Transactions.Max,
 	}
 
 	blk, err := si.fetchBlock(ctx.Request().Context(), roundNumber, options)
@@ -1613,15 +1613,4 @@ func (si *ServerImplementation) fetchTransactions(ctx context.Context, filter id
 	}
 
 	return results, nextToken, round, nil
-}
-
-//////////////////////
-// Helper functions //
-//////////////////////
-
-func min(x, y uint64) uint64 {
-	if x < y {
-		return x
-	}
-	return y
 }
