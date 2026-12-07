@@ -38,49 +38,49 @@ func TestTransactionParamToTransactionFilter(t *testing.T) {
 		{
 			"Default",
 			generated.SearchForTransactionsParams{},
-			idb.TransactionFilter{Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
 			"Limit",
-			generated.SearchForTransactionsParams{Limit: uint64Ptr(defaultOpts.DefaultTransactionsLimit + 10)},
-			idb.TransactionFilter{Limit: defaultOpts.DefaultTransactionsLimit + 10},
+			generated.SearchForTransactionsParams{Limit: uint64Ptr(defaultOpts.Limits.Transactions.Default + 10)},
+			idb.TransactionFilter{Limit: defaultOpts.Limits.Transactions.Default + 10},
 			nil,
 		},
 		{
 			"Limit Max",
-			generated.SearchForTransactionsParams{Limit: uint64Ptr(defaultOpts.MaxTransactionsLimit + 10)},
-			idb.TransactionFilter{Limit: defaultOpts.MaxTransactionsLimit},
+			generated.SearchForTransactionsParams{Limit: uint64Ptr(defaultOpts.Limits.Transactions.Max + 10)},
+			idb.TransactionFilter{Limit: defaultOpts.Limits.Transactions.Max},
 			nil,
 		},
 		{
 			"Int field",
 			generated.SearchForTransactionsParams{AssetId: uint64Ptr(1234)},
-			idb.TransactionFilter{AssetID: uint64Ptr(1234), Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{AssetID: uint64Ptr(1234), Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
 			"Pointer field",
 			generated.SearchForTransactionsParams{Round: uint64Ptr(1234)},
-			idb.TransactionFilter{Round: uint64Ptr(1234), Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{Round: uint64Ptr(1234), Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
 			"Base64 field",
 			generated.SearchForTransactionsParams{NotePrefix: strPtr(base64.StdEncoding.EncodeToString([]byte("SomeData")))},
-			idb.TransactionFilter{NotePrefix: []byte("SomeData"), Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{NotePrefix: []byte("SomeData"), Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
 			"Enum fields",
 			generated.SearchForTransactionsParams{TxType: (*generated.SearchForTransactionsParamsTxType)(strPtr("pay")), SigType: (*generated.SearchForTransactionsParamsSigType)(strPtr("lsig"))},
-			idb.TransactionFilter{TypeEnum: 1, SigType: "lsig", Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{TypeEnum: 1, SigType: "lsig", Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
 			"Date time fields",
 			generated.SearchForTransactionsParams{AfterTime: timePtr(time.Date(2020, 3, 4, 12, 0, 0, 0, time.FixedZone("UTC", 0)))},
-			idb.TransactionFilter{AfterTime: time.Date(2020, 3, 4, 12, 0, 0, 0, time.FixedZone("UTC", 0)), Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{AfterTime: time.Date(2020, 3, 4, 12, 0, 0, 0, time.FixedZone("UTC", 0)), Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
@@ -92,13 +92,13 @@ func TestTransactionParamToTransactionFilter(t *testing.T) {
 		{
 			"Valid MSig type",
 			generated.SearchForTransactionsParams{SigType: (*generated.SearchForTransactionsParamsSigType)(strPtr("msig"))},
-			idb.TransactionFilter{SigType: "msig", Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{SigType: "msig", Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
 			"As many fields as possible",
 			generated.SearchForTransactionsParams{
-				Limit:               uint64Ptr(defaultOpts.DefaultTransactionsLimit + 1),
+				Limit:               uint64Ptr(defaultOpts.Limits.Transactions.Default + 1),
 				Next:                strPtr("next-token"),
 				NotePrefix:          strPtr(base64.StdEncoding.EncodeToString([]byte("custom-note"))),
 				TxType:              (*generated.SearchForTransactionsParamsTxType)(strPtr("pay")),
@@ -118,7 +118,7 @@ func TestTransactionParamToTransactionFilter(t *testing.T) {
 				ApplicationId:       uint64Ptr(7),
 			},
 			idb.TransactionFilter{
-				Limit:             defaultOpts.DefaultTransactionsLimit + 1,
+				Limit:             defaultOpts.Limits.Transactions.Default + 1,
 				NextToken:         "next-token",
 				NotePrefix:        []byte("custom-note"),
 				TypeEnum:          1,
@@ -160,55 +160,55 @@ func TestTransactionParamToTransactionFilter(t *testing.T) {
 		{
 			name:          "Bitmask sender + closeTo(true)",
 			params:        generated.SearchForTransactionsParams{AddressRole: (*generated.SearchForTransactionsParamsAddressRole)(strPtr("sender")), ExcludeCloseTo: boolPtr(true)},
-			filter:        idb.TransactionFilter{AddressRole: 9, Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AddressRole: 9, Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Bitmask sender + closeTo(false)",
 			params:        generated.SearchForTransactionsParams{AddressRole: (*generated.SearchForTransactionsParamsAddressRole)(strPtr("sender")), ExcludeCloseTo: boolPtr(false)},
-			filter:        idb.TransactionFilter{AddressRole: 9, Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AddressRole: 9, Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Bitmask receiver + closeTo(true)",
 			params:        generated.SearchForTransactionsParams{AddressRole: (*generated.SearchForTransactionsParamsAddressRole)(strPtr("receiver")), ExcludeCloseTo: boolPtr(true)},
-			filter:        idb.TransactionFilter{AddressRole: 18, Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AddressRole: 18, Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Bitmask receiver + closeTo(false)",
 			params:        generated.SearchForTransactionsParams{AddressRole: (*generated.SearchForTransactionsParamsAddressRole)(strPtr("receiver")), ExcludeCloseTo: boolPtr(false)},
-			filter:        idb.TransactionFilter{AddressRole: 54, Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AddressRole: 54, Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Bitmask receiver + implicit closeTo (false)",
 			params:        generated.SearchForTransactionsParams{AddressRole: (*generated.SearchForTransactionsParamsAddressRole)(strPtr("receiver"))},
-			filter:        idb.TransactionFilter{AddressRole: 54, Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AddressRole: 54, Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Bitmask freeze-target",
 			params:        generated.SearchForTransactionsParams{AddressRole: (*generated.SearchForTransactionsParamsAddressRole)(strPtr("freeze-target"))},
-			filter:        idb.TransactionFilter{AddressRole: 64, Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AddressRole: 64, Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Currency to Algos when no asset-id",
 			params:        generated.SearchForTransactionsParams{CurrencyGreaterThan: uint64Ptr(10), CurrencyLessThan: uint64Ptr(20)},
-			filter:        idb.TransactionFilter{AlgosGT: uint64Ptr(10), AlgosLT: uint64Ptr(20), Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{AlgosGT: uint64Ptr(10), AlgosLT: uint64Ptr(20), Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Searching by application-id",
 			params:        generated.SearchForTransactionsParams{ApplicationId: uint64Ptr(1234)},
-			filter:        idb.TransactionFilter{ApplicationID: uint64Ptr(1234), Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{ApplicationID: uint64Ptr(1234), Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 		{
 			name:          "Search all asset transfer by amount",
 			params:        generated.SearchForTransactionsParams{TxType: (*generated.SearchForTransactionsParamsTxType)(strPtr("axfer")), CurrencyGreaterThan: uint64Ptr(10)},
-			filter:        idb.TransactionFilter{TypeEnum: idb.TypeEnumAssetTransfer, AssetAmountGT: uint64Ptr(10), Limit: defaultOpts.DefaultTransactionsLimit},
+			filter:        idb.TransactionFilter{TypeEnum: idb.TypeEnumAssetTransfer, AssetAmountGT: uint64Ptr(10), Limit: defaultOpts.Limits.Transactions.Default},
 			errorContains: nil,
 		},
 	}
@@ -238,7 +238,7 @@ func TestValidateTransactionFilter(t *testing.T) {
 	}{
 		{
 			"Default",
-			idb.TransactionFilter{Limit: defaultOpts.DefaultTransactionsLimit},
+			idb.TransactionFilter{Limit: defaultOpts.Limits.Transactions.Default},
 			nil,
 		},
 		{
@@ -1161,12 +1161,12 @@ func TestApplicationLimits(t *testing.T) {
 		{
 			name:     "Default",
 			limit:    nil,
-			expected: defaultOpts.DefaultApplicationsLimit,
+			expected: defaultOpts.Limits.Applications.Default,
 		},
 		{
 			name:     "Max",
 			limit:    uint64Ptr(math.MaxUint64),
-			expected: defaultOpts.MaxApplicationsLimit,
+			expected: defaultOpts.Limits.Applications.Max,
 		},
 	}
 
@@ -1212,12 +1212,12 @@ func TestBoxLimits(t *testing.T) {
 		{
 			name:     "Default",
 			limit:    nil,
-			expected: defaultOpts.DefaultBoxesLimit,
+			expected: defaultOpts.Limits.Boxes.Default,
 		},
 		{
 			name:     "Max",
 			limit:    uint64Ptr(math.MaxUint64),
-			expected: defaultOpts.MaxBoxesLimit,
+			expected: defaultOpts.Limits.Boxes.Max,
 		},
 		{
 			name:     "Within bounds",

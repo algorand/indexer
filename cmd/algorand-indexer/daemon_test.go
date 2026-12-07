@@ -201,3 +201,26 @@ func TestOptionalIndexerDataDir(t *testing.T) {
 	// gets to the error beyond the indexer data dir check.
 	assert.EqualError(t, runDaemon(cfg), "no import db set")
 }
+
+func TestMakeOptionsLimitsValidation(t *testing.T) {
+	cfg := &daemonConfig{
+		maxBlocksLimit:           1000,
+		defaultBlocksLimit:       100,
+		maxTransactionsLimit:     10000,
+		defaultTransactionsLimit: 1000,
+		maxAccountsLimit:         1000,
+		defaultAccountsLimit:     100,
+		maxAssetsLimit:           1000,
+		defaultAssetsLimit:       100,
+		maxBalancesLimit:         10000,
+		defaultBalancesLimit:     1000,
+		maxApplicationsLimit:     1000,
+		defaultApplicationsLimit: 100,
+		maxBoxesLimit:            10000,
+		defaultBoxesLimit:        1000,
+	}
+	require.NoError(t, makeOptions(cfg).Limits.Validate())
+
+	cfg.maxBlocksLimit = 0
+	require.ErrorContains(t, makeOptions(cfg).Limits.Validate(), "blocks: max limit")
+}
