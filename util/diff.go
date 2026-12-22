@@ -52,8 +52,26 @@ func Diff(expected interface{}, actual interface{}) string {
 		e = spewConfig.Sdump(expected)
 		a = spewConfig.Sdump(actual)
 	} else {
-		e = reflect.ValueOf(expected).String()
-		a = reflect.ValueOf(actual).String()
+		ev := reflect.ValueOf(expected)
+		av := reflect.ValueOf(actual)
+		if ev.Kind() == reflect.Ptr {
+			if ev.IsNil() {
+				e = "<nil>"
+			} else {
+				e = ev.Elem().String()
+			}
+		} else {
+			e = ev.String()
+		}
+		if av.Kind() == reflect.Ptr {
+			if av.IsNil() {
+				a = "<nil>"
+			} else {
+				a = av.Elem().String()
+			}
+		} else {
+			a = av.String()
+		}
 	}
 
 	diff, _ := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
