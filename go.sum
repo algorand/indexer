@@ -66,8 +66,8 @@ github.com/algorand/avm-abi v0.2.0 h1:bkjsG+BOEcxUcnGSALLosmltE0JZdg+ZisXKx0UDX2
 github.com/algorand/avm-abi v0.2.0/go.mod h1:+CgwM46dithy850bpTeHh9MC99zpn2Snirb3QTl2O/g=
 github.com/algorand/falcon v0.1.0 h1:xl832kfZ7hHG6B4p90DQynjfKFGbIUgUOnsRiMZXfAo=
 github.com/algorand/falcon v0.1.0/go.mod h1:OkQyHlGvS0kLNcIWbC21/uQcnbfwSOQm+wiqWwBG9pQ=
-github.com/algorand/go-algorand-sdk/v2 v2.14.0 h1:V/wCKLoH8Jvd6CcfA2culf8yVY3xGcGvIpynKaLBrxc=
-github.com/algorand/go-algorand-sdk/v2 v2.14.0/go.mod h1:lAGocFyYgbUgjelLomkg7xahC9L5NFhu5keYe8z9chg=
+github.com/algorand/go-algorand-sdk/v2 v2.14.1-0.20261222165418-6d0628575ac6 h1:o49fF0/MXB641jH4HfPfLqqZoUNrjIO0ofL2QIhtqFY=
+github.com/algorand/go-algorand-sdk/v2 v2.14.1-0.20261222165418-6d0628575ac6/go.mod h1:lAGocFyYgbUgjelLomkg7xahC9L5NFhu5keYe8z9chg=
 github.com/algorand/go-codec/codec v1.1.10 h1:zmWYU1cp64jQVTOG8Tw8wa+k0VfwgXIPbnDfiVa+5QA=
 github.com/algorand/go-codec/codec v1.1.10/go.mod h1:YkEx5nmr/zuCeaDYOIhlDg92Lxju8tj2d2NrYqP7g7k=
 github.com/algorand/oapi-codegen v1.12.0-algorand.0 h1:W9PvED+wAJc+9EeXPONnA+0zE9UhynEqoDs4OgAxKhk=

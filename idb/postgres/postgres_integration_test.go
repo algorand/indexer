@@ -1345,6 +1345,67 @@ func TestAddBlockConsensusV43(t *testing.T) {
 	assert.Equal(t, uint64(2), nextRound)
 }
 
+// TestAddBlockConsensusFnet6 checks that FNet's fnet5 -> fnet6 upgrade can be
+// imported, including a transaction signed with a scheme that fnet6 enables, and
+// that accounts can be looked up afterwards.
+func TestAddBlockConsensusFnet6(t *testing.T) {
+	_, connStr, shutdownFunc := pgtest.SetupPostgres(t)
+	defer shutdownFunc()
+
+	genesis := test.MakeGenesis()
+	genesis.Proto = string(protocol.ConsensusVFnet5)
+	db := setupIdbWithConnectionString(t, connStr, genesis)
+	defer db.Close()
+
+	genesisBlock := test.MakeGenesisBlock()
+	genesisBlock.CurrentProtocol = string(protocol.ConsensusVFnet5)
+	require.NoError(t, db.AddBlock(&types.ValidatedBlock{Block: genesisBlock}))
+
+	previousHeader, _, err := db.GetBlock(context.Background(), 0, idb.GetBlockOptions{})
+	require.NoError(t, err)
+	require.Equal(t, string(protocol.ConsensusVFnet5), previousHeader.CurrentProtocol)
+
+	// The signature is not verified on import, so placeholder bytes will do.
+	stxn := test.MakePaymentTxn(
+		1000, 1, 0, 0, 0, 0, test.AccountA, test.AccountB, sdk.ZeroAddress, sdk.ZeroAddress)
+	stxn.Sig = sdk.Signature{}
+	stxn.PQsig = sdk.PQSig{
+		Scheme:    sdk.PQScheme{'m', '4'},
+		Salt:      1,
+		PublicKey: []byte{1, 2, 3},
+		Signature: []byte{4, 5, 6},
+	}
+
+	block, err := test.MakeBlockForTxns(previousHeader, &stxn)
+	require.NoError(t, err)
+	block.Round = 1
+	block.CurrentProtocol = string(protocol.ConsensusVFnet6)
+	require.NoError(t, db.AddBlock(&types.ValidatedBlock{Block: block}))
+
+	header, _, err := db.GetBlock(context.Background(), 1, idb.GetBlockOptions{})
+	require.NoError(t, err)
+	assert.Equal(t, block.BlockHeader, header)
+
+	txnRows, _ := db.Transactions(context.Background(), idb.TransactionFilter{SigType: idb.PQsig})
+	row, ok := <-txnRows
+	require.True(t, ok)
+	require.NoError(t, row.Error)
+	require.NotNil(t, row.Txn)
+	assert.Equal(t, stxn.PQsig, row.Txn.PQsig)
+	_, ok = <-txnRows
+	require.False(t, ok)
+
+	// Account queries need the consensus parameters of the latest block.
+	accountRows, _ := db.GetAccounts(context.Background(), idb.AccountQueryOptions{Limit: 1})
+	accountRow, ok := <-accountRows
+	require.True(t, ok)
+	require.NoError(t, accountRow.Error)
+
+	nextRound, err := db.GetNextRoundToAccount()
+	require.NoError(t, err)
+	assert.Equal(t, uint64(2), nextRound)
+}
+
 func TestAddBlockIncrementsMaxRoundAccounted(t *testing.T) {
 	_, connStr, shutdownFunc := pgtest.SetupPostgres(t)
 	defer shutdownFunc()
